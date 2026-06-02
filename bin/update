@@ -1,0 +1,3 @@
+#!/bin/bash
+
+sudo pacman -Syyu --noconfirm --needed && yay -Sua && flatpak update

@@ -1,0 +1,118 @@
+
+@import "~/.cache/wal/colors-rofi-dark.rasi"
+
+* {
+    font:   "0xProto nerd font mono 10";
+
+    background-color:   transparent;
+    text-color:         @foreground;
+    margin:     0px;
+    padding:    0px;
+    spacing:    0px;
+}
+configuration{
+            show-icons: true;
+
+}
+window {
+    location:       north;
+    y-offset:       calc(50% - 176px);
+    width:          480;
+    border-radius:  14px;
+    border-color: @selected-normal-background;
+    border: 2px;
+    background-color:   @background;
+}
+
+mainbox {
+    padding:    12px;
+}
+
+inputbar {
+    background-color:   @background;
+    border-color:       @selected-normal-background;
+
+    border:         2px;
+    border-radius:  6px;
+
+    padding:    8px 16px;
+    spacing:    8px;
+    children:   [ prompt, entry ];
+}
+
+prompt {
+    /*text-color: @selected-normal-background;*/
+}
+
+entry {
+    placeholder:        "Search";
+    /*placeholder-color:  @selected-normal-background;*/
+}
+
+message {
+    margin:             12px 0 0;
+    border-radius:      10px;
+    /*border-color:       @selected-normal-background;*/
+   /* background-color:   @selected-normal-background;*/
+}
+
+textbox {
+    padding:    8px 24px;
+}
+
+listview {
+    background-color:   transparent;
+
+    margin:     12px 0 0;
+    lines:      8;
+    columns:    1;
+
+    fixed-height: false;
+}
+
+element {
+    padding:        8px 16px;
+    spacing:        8px;
+    border-radius:  6px;
+}
+
+element normal active {
+    /*text-color: @selected-normal-background;*/
+}
+
+element alternate active {
+   /* text-color: @selected-normal-background;*/
+}
+
+element selected normal, element selected active {
+   /* background-color:   @selected-normal-background;*/
+}
+
+element-icon {
+    size:           1em;
+    vertical-align: 0.5;
+}
+
+element-text {
+    text-color: inherit;
+}
+
+element-text selected{
+
+        color: #111111;
+        
+}
+
+
+scrollbar {
+    width:        0px ;
+    border:       0;
+    handle-width: 0px ;
+    padding:      0;
+}
+
+prompt {
+
+enabled: false;
+
+}

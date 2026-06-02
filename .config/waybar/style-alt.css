@@ -1,0 +1,120 @@
+@import "../../.cache/wal/colors-waybar.css";
+
+* {
+    font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: rgba(20, 20, 20, 0.75);
+    color: @foreground;
+    border-radius: 50px;
+}
+
+/* ── Module spacing ─────────────────────────────────── */
+#clock, #tray, #pulseaudio, #network, #battery {
+    padding: 0 10px;
+}
+
+#clock {
+    color: @foreground;
+    padding-left: 22px;
+    text-shadow: 0px 0px 8px @foreground, 0px 0px 15px @foreground;
+}
+
+#battery {
+    padding-right: 22px;
+}
+
+/* ── Right‑side icon colors ─────────────────────────── */
+#pulseaudio { 
+    color: @color3;
+    text-shadow: 0px 0px 6px @color3, 0px 0px 10px @color3;
+}
+#network { 
+    color: @color5;
+    text-shadow: 0px 0px 6px @color5, 0px 0px 10px @color5;
+}
+#battery { 
+    color: @color2;
+    text-shadow: 0px 0px 6px @color2, 0px 0px 10px @color2;
+}
+
+/* wifi connected, no internet → orange */
+#network.linked {
+    color: #fab387;
+}
+
+/* charging → green */
+#battery.charging {
+    color: #a6e3a1;
+    text-shadow: 0px 0px 8px #a6e3a1, 0px 0px 15px #a6e3a1;
+}
+
+#pulseaudio:hover, #network:hover, #battery:hover {
+    text-shadow: 0px 0px 12px currentColor, 0px 0px 25px currentColor, 0px 0px 40px currentColor;
+}
+
+#battery.warning:not(.charging) {
+    color: #fab387;
+}
+
+/* ── Launcher ────────────────────────────────────────── */
+#custom-launcher {
+    padding: 0 12px;
+    color: @color4;
+    font-size: 16px;
+    font-family: "Noto Sans CJK SC", "Symbols Nerd Font", monospace;
+    text-shadow: 0px 0px 10px @color4, 0px 0px 20px @color4, 0px 0px 35px @color4;
+}
+
+#custom-launcher:hover {
+    color: @color8;
+    text-shadow: 0px 0px 5px @color8;
+}
+
+#battery.critical:not(.charging) {
+    color: #f38ba8;
+    text-shadow: 0px 0px 10px #f38ba8, 0px 0px 20px #f38ba8;
+    animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+    to { opacity: 0.3; }
+}
+
+/* ── Workspaces ─────────────────────────────────────── */
+#workspaces {
+    padding: 0 4px;
+}
+
+#workspaces button {
+    min-width: 28px;
+    padding: 0 10px;
+    margin: 5px 3px;
+    color: @color7;
+    background: transparent;
+    border-radius: 20px;
+
+    transition: background 400ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                color       400ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                box-shadow  400ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+#workspaces button.active {
+    background: linear-gradient(45deg, @color4, @color1);
+    color: #000000;
+    border-radius: 20px;
+}
+
+#workspaces button.focused {
+    background: @color1;
+    color: #000000;
+}
+
+#workspaces button:hover {
+    background: rgba(255, 255, 255, 0.08);
+}

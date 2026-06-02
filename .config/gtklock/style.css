@@ -1,0 +1,26 @@
+window {
+   background-image: url("/home/freakyice/Pictures/Wallpaper/onepiece.jpg");
+   background-size: cover;
+   background-repeat: no-repeat;
+   background-position: center;
+   background-color: black;
+}
+
+
+#clock-label {
+    font-size: 100px;        /* bigger clock */
+    font-weight: bold;
+    margin-top: -340px;    /* negative margin moves it UP */
+    color: #000000;
+    margin-bottom: 20px;  /* optional, spacing below clock */
+}
+
+#input-label {
+  font-size: 0;
+}
+
+#input-field {
+    border: 2px solid #000000;
+    color: #000000;
+}
+

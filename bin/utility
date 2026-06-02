@@ -1,0 +1,188 @@
+#!/bin/bash
+
+while true; do
+    CHOICE=$(gum choose --selected="Check for updates" --header="System Update Menu  |  ↑↓ Navigate  |  Enter Select  |  Esc Exit" --cursor=" ● " <<< $'Check for updates\nFull system update\nInstall package\nRemove package\nCheck the keybinds\nExit' | head -1)
+
+    case "$CHOICE" in
+        "Check for updates")
+            clear
+            echo "=== Checking for updates ==="
+            echo ""
+            
+            PACMAN_PKGS=$(pacman -Qu 2>/dev/null)
+            AUR_PKGS=$(yay -Qua 2>/dev/null)
+            FLATPAK_PKGS=$(flatpak remote-ls --updates 2>/dev/null)
+            
+            if [ -n "$PACMAN_PKGS" ]; then
+                echo "=== Pacman/Core ==="
+                echo "$PACMAN_PKGS"
+                echo ""
+            fi
+            
+            if [ -n "$AUR_PKGS" ]; then
+                echo "=== AUR ==="
+                echo "$AUR_PKGS"
+                echo ""
+            fi
+            
+            if [ -n "$FLATPAK_PKGS" ]; then
+                echo "=== Flatpak ==="
+                echo "$FLATPAK_PKGS"
+                echo ""
+            fi
+            
+            if [ -z "$PACMAN_PKGS" ] && [ -z "$AUR_PKGS" ] && [ -z "$FLATPAK_PKGS" ]; then
+                echo "No updates available!"
+            fi
+            
+            echo ""
+            read -p "Press Enter to continue..."
+            ;;
+        "Full system update")
+            gum confirm "Run full system update? This may take a while." --affirmative="Yes" --negative="No" || continue
+            clear
+            echo "=== Updating pacman ==="
+            sudo pacman -Syu --noconfirm
+            echo ""
+            echo "=== Updating AUR ==="
+            yay -Syu --noconfirm
+            echo ""
+            echo "=== Updating Flatpak ==="
+            flatpak update --noninteractive
+            gum confirm "Update complete!" --affirmative="OK"
+            ;;
+        "Install package")
+            clear
+            echo "=== Install Package ==="
+            echo "Loading packages..."
+            
+            PACMAN_PKGS=$(pacman -Slq 2>/dev/null)
+            AUR_PKGS=$(yay -Sl aur 2>/dev/null | awk '{print $1}')
+            FLATPAK_PKGS=$(flatpak remote-ls flathub 2>/dev/null | awk '{print $1}')
+            
+            ALL_PKGS=$(echo -e "$PACMAN_PKGS\n$AUR_PKGS\n$FLATPAK_PKGS" | sort -u)
+            
+            PKG=$(echo "$ALL_PKGS" | fzf --prompt="Search packages: " --height=~80% --reverse)
+            
+            if [ -z "$PKG" ]; then
+                continue
+            fi
+            
+            IN_PACMAN=""
+            IN_AUR=""
+            IN_FLATPAK=""
+            
+            if pacman -Si "$PKG" &>/dev/null; then
+                IN_PACMAN=1
+            fi
+            
+            if yay -Si "$PKG" &>/dev/null && [ -z "$IN_PACMAN" ]; then
+                IN_AUR=1
+            elif yay -Si "$PKG" &>/dev/null; then
+                IN_AUR=1
+            fi
+            
+            if flatpak search "$PKG" 2>/dev/null | grep -qi "^$PKG"; then
+                IN_FLATPAK=1
+            fi
+            
+            OPTIONS=""
+            if [ -n "$IN_PACMAN" ]; then
+                if [ -n "$IN_AUR" ] || [ -n "$IN_FLATPAK" ]; then
+                    OPTIONS="${OPTIONS}core (recommended)\n"
+                else
+                    OPTIONS="${OPTIONS}core\n"
+                fi
+            fi
+            if [ -n "$IN_AUR" ]; then
+                if [ -z "$IN_PACMAN" ] && [ -n "$IN_FLATPAK" ]; then
+                    OPTIONS="${OPTIONS}aur (recommended)\n"
+                elif [ -z "$IN_PACMAN" ]; then
+                    OPTIONS="${OPTIONS}aur\n"
+                else
+                    OPTIONS="${OPTIONS}aur\n"
+                fi
+            fi
+            [ -n "$IN_FLATPAK" ] && OPTIONS="${OPTIONS}flatpak\n"
+            
+            if [ -z "$OPTIONS" ]; then
+                echo "Package not found in any repository!"
+                read -p "Press Enter to continue..."
+                continue
+            fi
+            
+            SOURCE=$(echo -e "$OPTIONS" | gum choose --header="Install $PKG via:" --cursor=" ● " | head -1)
+            
+            case "$SOURCE" in
+                core*|"core")
+                    clear
+                    sudo pacman -S "$PKG"
+                    read -p "Press Enter to continue..."
+                    ;;
+                aur*|"aur")
+                    AUR_VARS=$(yay -Ss "^${PKG}$" 2>/dev/null | grep "^aur/" | sed "s/^aur\///" | awk '{print $1}')
+                    AUR_COUNT=$(echo "$AUR_VARS" | wc -l)
+                    
+                    if [ "$AUR_COUNT" -gt 1 ]; then
+                        AUR_OPTION=$(echo "$AUR_VARS" | gum choose --header="Select AUR package:" --cursor=" ● " | head -1)
+                        clear
+                        yay -S "$AUR_OPTION"
+                    else
+                        clear
+                        yay -S "$PKG"
+                    fi
+                    read -p "Press Enter to continue..."
+                    ;;
+                flatpak|"flatpak")
+                    clear
+                    flatpak install flathub "$PKG" --noninteractive
+                    read -p "Press Enter to continue..."
+                    ;;
+            esac
+            ;;
+        "Remove package")
+            clear
+            echo "=== Remove Package ==="
+            
+            PACMAN_INSTALLED=$(pacman -Qq 2>/dev/null)
+            AUR_INSTALLED=$(yay -Qqm 2>/dev/null | awk '{print $1}')
+            
+            ALL_INSTALLED=$(echo -e "$PACMAN_INSTALLED\n$AUR_INSTALLED" | sort -u)
+            
+            PKG=$(echo "$ALL_INSTALLED" | fzf --prompt="Search installed packages: " --height=~80% --reverse)
+            
+            if [ -z "$PKG" ]; then
+                continue
+            fi
+            
+            gum confirm "Completely remove $PKG and all its dependencies?" --affirmative="Yes" --negative="No" || continue
+            
+            if pacman -Qi "$PKG" &>/dev/null; then
+                clear
+                sudo pacman -Rsc "$PKG"
+            elif yay -Qmi "$PKG" &>/dev/null; then
+                clear
+                yay -Rsc "$PKG"
+            fi
+            
+            read -p "Press Enter to continue..."
+            ;;
+        "Check the keybinds")
+            if [ -f ~/.config/hypr/hyprland.conf ]; then
+                {
+                    echo "MOD     KEY         ACTION              DESCRIPTION"
+                    echo "------  ----------  ------------------  --------------------------------"
+                    awk '/^bind/ {gsub(/,$/, "", $2); printf "%-6s  %-10s  %-18s  %s\n", $2, $3, $4, substr($0, index($0,$5))}' ~/.config/hypr/hyprland.conf
+                } | gum pager --height 0
+            else
+                gum confirm "No hyprland.conf found. Press enter to continue."
+            fi
+            ;;
+        "Exit")
+            gum confirm "Are you sure you want to exit?" --affirmative="Yes" --negative="No" && exit 0
+            ;;
+        *)
+            exit 0
+            ;;
+    esac
+done

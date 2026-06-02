@@ -1,0 +1,12 @@
+[general]
+mode = drun
+allow_images=true
+
+width = 600px
+normal_window=true
+
+no_actions=true
+
+prompt=Search
+
+gtk_dark=true

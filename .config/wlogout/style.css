@@ -1,0 +1,65 @@
+/* Wlogout theme using defined colors */
+@import "/home/freakyice/.cache/wal/colors-waybar.css";
+* {
+	background-image: none;
+	box-shadow: none;
+}
+
+window {
+	background-color: rgba(24, 27, 32, 0.2); /* translucent background using color0 */
+}
+
+button {
+    border-radius: 30px;
+    border-color: transparent;
+    border-style: solid;
+    border-width: 2px;
+    padding: 12px 20px;
+    margin: 8px;
+    color: @foreground;
+    background-color: rgba(92, 92, 112, 0.3); /* translucent button using color8 */
+    background-repeat: no-repeat;
+    background-position: 50%;
+    background-size: 18%;
+    font-size: 16px;
+    min-width: 120px;
+    min-height: 50px;
+    transition: padding 0.18s ease, background-color 0.5s ease;
+}
+
+button:focus, button:active, button:hover {
+	background-color: @color6; /* translucent hover using color4 */
+	color: @color0;
+}
+
+button:hover {
+    padding-left: 50px;
+    padding-right: 50px;
+}
+
+#lock {
+    background-image: image(url("/usr/share/wlogout/icons/lock.png"), url("/usr/local/share/wlogout/icons/lock.png"));
+}
+
+#logout {
+    background-image: image(url("/usr/share/wlogout/icons/logout.png"), url("/usr/local/share/wlogout/icons/logout.png"));
+}
+
+#suspend {
+    background-image: image(url("/usr/share/wlogout/icons/suspend.png"), url("/usr/local/share/wlogout/icons/suspend.png"));
+}
+
+#hibernate {
+    background-image: image(url("/usr/share/wlogout/icons/hibernate.png"), url("/usr/local/share/wlogout/icons/hibernate.png"));
+}
+
+#shutdown {
+    background-image: image(url("/usr/share/wlogout/icons/shutdown.png"), url("/usr/local/share/wlogout/icons/shutdown.png"));
+}
+
+#reboot {
+    background-image: image(url("/usr/share/wlogout/icons/reboot.png"), url("/usr/local/share/wlogout/icons/reboot.png"));
+}
+
+
+

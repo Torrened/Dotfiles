@@ -1,0 +1,1019 @@
+#!/usr/bin/env bash
+#
+#  wallsel — terminal wallpaper selector
+#  v2.5 — pywal colors, image preview, wallnut.py hook, full sync
+#
+
+# ══════════════════════════════════════════════════════════════
+#  DEFAULTS
+# ══════════════════════════════════════════════════════════════
+
+WALLPAPER_DIRS=("$HOME/Pictures/Wallpapers" "$HOME/Wallpapers" "$HOME/Pictures")
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/wallsel"
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/wallsel/config"
+HISTORY_FILE="$DATA_DIR/history"
+FAVORITES_FILE="$DATA_DIR/favorites"
+EXTENSIONS="jpg|jpeg|png|bmp|gif|webp|tiff|tif|svg"
+BACKEND=""
+FILL_MODE="fill"
+PREVIEW_ENABLED=true
+MAX_HISTORY=500
+POST_HOOK="$HOME/scripts/wallnut.py"
+
+# ══════════════════════════════════════════════════════════════
+#  TERMINAL HELPERS
+# ══════════════════════════════════════════════════════════════
+
+RED=$'\033[0;31m'
+GREEN=$'\033[0;32m'
+YELLOW=$'\033[1;33m'
+CYAN=$'\033[0;36m'
+MAGENTA=$'\033[0;35m'
+BOLD=$'\033[1m'
+DIM=$'\033[2m'
+RST=$'\033[0m'
+
+msg()  { echo "${GREEN}${BOLD}[ok]${RST} $*"; }
+warn() { echo "${YELLOW}${BOLD}[!!]${RST} $*"; }
+err()  { echo "${RED}${BOLD}[!!]${RST} $*" >&2; }
+info() { echo "${CYAN}${BOLD}[>>]${RST} $*"; }
+die()  { err "$*"; exit 1; }
+
+# ══════════════════════════════════════════════════════════════
+#  SETUP / CONFIG
+# ══════════════════════════════════════════════════════════════
+
+setup() {
+    mkdir -p "$DATA_DIR" 2>/dev/null || true
+    mkdir -p "$(dirname "$CONFIG_FILE")" 2>/dev/null || true
+    touch "$HISTORY_FILE" "$FAVORITES_FILE" 2>/dev/null || true
+}
+
+load_config() {
+    if [[ -f "$CONFIG_FILE" ]]; then
+        # shellcheck source=/dev/null
+        source "$CONFIG_FILE" 2>/dev/null || true
+    fi
+
+    # Source pywal colors to sync TUI
+    if [[ -f "$HOME/.cache/wal/colors.sh" ]]; then
+        source "$HOME/.cache/wal/colors.sh" 2>/dev/null || true
+    fi
+}
+
+generate_config() {
+    if [[ -f "$CONFIG_FILE" ]]; then
+        warn "Config exists: $CONFIG_FILE"
+        read -rp "Overwrite? [y/N] " ans
+        [[ "$ans" =~ ^[Yy]$ ]] || return 0
+    fi
+    cat > "$CONFIG_FILE" << 'EOF'
+# wallsel config
+# Directories to scan
+WALLPAPER_DIRS=("$HOME/Pictures/Wallpapers" "$HOME/Wallpapers" "$HOME/Pictures")
+
+# Backend: feh | swaybg | awww | hyprpaper | nitrogen | xfconf | gnome | kde | "" (auto)
+BACKEND="awww"
+
+# Fill mode: fill | center | tile | scale | max
+FILL_MODE="fill"
+
+# Image preview in fzf (needs chafa)
+PREVIEW_ENABLED=true
+
+# Max history entries
+MAX_HISTORY=500
+
+# Script to run after setting wallpaper (receives image path as $1)
+POST_HOOK="$HOME/scripts/wallnut.py"
+EOF
+    msg "Config written: $CONFIG_FILE"
+}
+
+# ══════════════════════════════════════════════════════════════
+#  PYWAL COLORS → FZF
+# ══════════════════════════════════════════════════════════════
+
+get_fzf_colors() {
+    local wal_file="$HOME/.cache/wal/colors.sh"
+
+    if [[ ! -f "$wal_file" ]]; then
+        return 1
+    fi
+
+    local color0="" color1="" color2="" color3="" color4=""
+    local color5="" color6="" color7="" color8="" color15=""
+    local background="" foreground="" cursor=""
+
+    # shellcheck source=/dev/null
+    source "$wal_file" 2>/dev/null || return 1
+
+    local bg="${background:-$color0}"
+    local fg="${foreground:-$color7}"
+
+    printf "%s" \
+        "fg:${fg}" \
+        ",bg:${bg}" \
+        ",preview-bg:${bg}" \
+        ",preview-fg:${fg}" \
+        ",hl:${color4}" \
+        ",fg+:${color15:-$color7}" \
+        ",bg+:${color8:-$color0}" \
+        ",hl+:${color6}" \
+        ",info:${color5}" \
+        ",prompt:${color4}" \
+        ",pointer:${color1}" \
+        ",marker:${color2}" \
+        ",spinner:${color6}" \
+        ",header:${color3}" \
+        ",border:${color8}" \
+        ",gutter:${bg}"
+}
+
+# ══════════════════════════════════════════════════════════════
+#  BACKEND DETECTION
+# ══════════════════════════════════════════════════════════════
+
+detect_backend() {
+    if [[ -n "$BACKEND" ]]; then
+        printf "%s" "$BACKEND"
+        return 0
+    fi
+
+    if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+        command -v awww      &>/dev/null && { echo "awww";       return 0; }
+        command -v hyprpaper &>/dev/null && { echo "hyprpaper";  return 0; }
+        command -v swaybg    &>/dev/null && { echo "swaybg";     return 0; }
+    fi
+
+    if [[ -n "${DISPLAY:-}" ]]; then
+        local de="${XDG_CURRENT_DESKTOP:-}"
+        [[ "$de" == *"GNOME"* ]] && { echo "gnome";    return 0; }
+        [[ "$de" == *"KDE"* ]]   && { echo "kde";      return 0; }
+        [[ "$de" == *"XFCE"* ]]  && { echo "xfconf";   return 0; }
+        command -v nitrogen &>/dev/null && { echo "nitrogen"; return 0; }
+        command -v feh      &>/dev/null && { echo "feh";      return 0; }
+    fi
+
+    echo ""
+    return 1
+}
+
+# ══════════════════════════════════════════════════════════════
+#  GET MONITOR NAMES
+# ══════════════════════════════════════════════════════════════
+
+get_monitors() {
+    if command -v hyprctl &>/dev/null; then
+        local mons
+        mons=$(hyprctl monitors 2>/dev/null | grep '^Monitor ' | awk '{print $2}')
+        if [[ -n "$mons" ]]; then
+            echo "$mons"
+            return 0
+        fi
+    fi
+
+    if command -v wlr-randr &>/dev/null; then
+        wlr-randr 2>/dev/null | grep '^[^ ]' | awk '{print $1}'
+        return 0
+    fi
+
+    echo "eDP-1"
+}
+
+# ══════════════════════════════════════════════════════════════
+#  POST-HOOK (wallnut.py) — run in foreground, sync TUI
+# ══════════════════════════════════════════════════════════════
+
+run_post_hook() {
+    local file="$1"
+    [[ -z "${POST_HOOK:-}" ]] && return 0
+    [[ ! -f "$POST_HOOK" ]]  && return 0
+
+    info "Running post-hook: $(basename "$POST_HOOK")"
+    if [[ -x "$POST_HOOK" ]]; then
+        "$POST_HOOK" "$file"
+    else
+        python3 "$POST_HOOK" "$file"
+    fi
+
+    if [[ $? -eq 0 ]]; then
+        msg "Post-hook completed successfully"
+        
+        # Reload pywal colors to sync TUI immediately
+        if [[ -f "$HOME/.cache/wal/colors.sh" ]]; then
+            source "$HOME/.cache/wal/colors.sh" 2>/dev/null || true
+            info "TUI colors synced to new scheme"
+        fi
+    else
+        warn "Post-hook failed"
+    fi
+}
+
+# ══════════════════════════════════════════════════════════════
+#  HISTORY
+# ══════════════════════════════════════════════════════════════
+
+record_history() {
+    local file="$1"
+    echo "$(date '+%Y-%m-%d %H:%M:%S')|${file}" >> "$HISTORY_FILE"
+
+    local count
+    count=$(wc -l < "$HISTORY_FILE" 2>/dev/null || echo 0)
+    if (( count > MAX_HISTORY )); then
+        local excess=$(( count - MAX_HISTORY ))
+        tail -n +"$((excess + 1))" "$HISTORY_FILE" > "${HISTORY_FILE}.tmp"
+        mv "${HISTORY_FILE}.tmp" "$HISTORY_FILE"
+    fi
+}
+
+# ══════════════════════════════════════════════════════════════
+#  SET WALLPAPER
+# ══════════════════════════════════════════════════════════════
+
+set_wallpaper() {
+    local file="$1"
+
+    if [[ ! -f "$file" ]]; then
+        die "File not found: $file"
+    fi
+    file="$(realpath "$file")"
+
+    local backend
+    backend=$(detect_backend) || die "No wallpaper backend found. Install feh, awww, swaybg, or hyprpaper."
+
+    info "Backend: ${BOLD}${backend}${RST}  |  Mode: ${BOLD}${FILL_MODE}${RST}"
+    info "File: ${DIM}${file}${RST}"
+
+    case "$backend" in
+
+        feh)
+            local flag="--bg-fill"
+            case "$FILL_MODE" in
+                fill)   flag="--bg-fill"   ;;
+                center) flag="--bg-center" ;;
+                tile)   flag="--bg-tile"   ;;
+                scale)  flag="--bg-scale"  ;;
+                max)    flag="--bg-max"    ;;
+            esac
+            feh "$flag" "$file" || die "feh failed"
+            ;;
+
+        nitrogen)
+            local nmode="zoom-fill"
+            case "$FILL_MODE" in
+                fill)   nmode="zoom-fill" ;;
+                center) nmode="centered"  ;;
+                tile)   nmode="tiled"     ;;
+                scale)  nmode="scaled"    ;;
+            esac
+            nitrogen --set-"${nmode}" --save "$file" || die "nitrogen failed"
+            ;;
+
+        swaybg)
+            pkill swaybg 2>/dev/null || true
+            sleep 0.2
+            nohup swaybg -i "$file" -m "$FILL_MODE" >/dev/null 2>&1 &
+            disown 2>/dev/null || true
+            ;;
+
+        awww)
+            local resize_mode="crop"
+            case "$FILL_MODE" in
+                fill)   resize_mode="crop"    ;;
+                center) resize_mode="no"      ;;
+                tile)   resize_mode="fit"     ;;
+                scale)  resize_mode="fit"     ;;
+                max)    resize_mode="stretch" ;;
+            esac
+
+            if ! pgrep -x awww-daemon &>/dev/null; then
+                nohup awww-daemon >/dev/null 2>&1 &
+                disown 2>/dev/null || true
+                sleep 1
+            fi
+            awww img "$file" \
+                --transition-type grow \
+                --transition-duration 1.5 \
+                --transition-fps 60 \
+                --resize "$resize_mode" || die "awww failed"
+            ;;
+
+        hyprpaper)
+            local monitors
+            monitors=$(get_monitors)
+            info "Monitors: ${DIM}$(echo $monitors | tr '\n' ' ')${RST}"
+
+            local hconf="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprpaper.conf"
+            mkdir -p "$(dirname "$hconf")" 2>/dev/null || true
+
+            {
+                echo "preload = $file"
+                echo "splash = false"
+                while IFS= read -r mon; do
+                    [[ -z "$mon" ]] && continue
+                    echo "wallpaper = ${mon},${file}"
+                done <<< "$monitors"
+            } > "$hconf"
+
+            info "Wrote: ${DIM}${hconf}${RST}"
+
+            if pgrep -x hyprpaper &>/dev/null; then
+                local ipc_ok=false
+                if command -v hyprctl &>/dev/null; then
+                    if hyprctl hyprpaper unload all &>/dev/null; then
+                        sleep 0.1
+                        hyprctl hyprpaper preload "$file" &>/dev/null && \
+                        while IFS= read -r mon; do
+                            [[ -z "$mon" ]] && continue
+                            hyprctl hyprpaper wallpaper "${mon},${file}" &>/dev/null
+                        done <<< "$monitors" && \
+                        ipc_ok=true
+                    fi
+                fi
+
+                if [[ "$ipc_ok" != true ]]; then
+                    info "Restarting hyprpaper..."
+                    killall hyprpaper 2>/dev/null || true
+                    sleep 0.5
+                    nohup hyprpaper >/dev/null 2>&1 &
+                    disown 2>/dev/null || true
+                    sleep 1
+                fi
+            else
+                nohup hyprpaper >/dev/null 2>&1 &
+                disown 2>/dev/null || true
+                sleep 1
+            fi
+            ;;
+
+        gnome)
+            local uri="file://${file}"
+            gsettings set org.gnome.desktop.background picture-uri "$uri"
+            gsettings set org.gnome.desktop.background picture-uri-dark "$uri"
+            local gopt="zoom"
+            case "$FILL_MODE" in
+                fill)   gopt="zoom"      ;;
+                center) gopt="centered"  ;;
+                tile)   gopt="wallpaper" ;;
+                scale)  gopt="scaled"    ;;
+            esac
+            gsettings set org.gnome.desktop.background picture-options "$gopt"
+            ;;
+
+        kde)
+            local js
+            js=$(cat <<JSEOF
+var d = desktops();
+for (var i = 0; i < d.length; i++) {
+    d[i].wallpaperPlugin = "org.kde.image";
+    d[i].currentConfigGroup = ["Wallpaper","org.kde.image","General"];
+    d[i].writeConfig("Image","file://${file}");
+}
+JSEOF
+            )
+            qdbus org.kde.plasmashell /PlasmaShell \
+                org.kde.PlasmaShell.evaluateScript "$js" 2>/dev/null || \
+                warn "KDE dbus call failed"
+            ;;
+
+        xfconf)
+            xfconf-query -c xfce4-desktop -l 2>/dev/null \
+                | grep "last-image$" \
+                | while IFS= read -r prop; do
+                    [[ -n "$prop" ]] && xfconf-query -c xfce4-desktop -p "$prop" -s "$file"
+                  done
+            ;;
+
+        *)
+            die "Unknown backend: $backend"
+            ;;
+    esac
+
+    record_history "$file"
+    run_post_hook "$file" && pkill swaync
+    msg "Wallpaper set!"
+}
+
+# ══════════════════════════════════════════════════════════════
+#  SCAN FOR IMAGES
+# ══════════════════════════════════════════════════════════════
+
+scan_wallpapers() {
+    local found=0
+    for dir in "${WALLPAPER_DIRS[@]}"; do
+        if [[ -d "$dir" ]]; then
+            find -L "$dir" -type f -regextype posix-extended \
+                -iregex ".*\.(${EXTENSIONS})$" 2>/dev/null
+            found=1
+        fi
+    done
+
+    if [[ "$found" -eq 0 ]]; then
+        err "No wallpaper directories found!"
+        err "Searched:"
+        for dir in "${WALLPAPER_DIRS[@]}"; do
+            err "  - $dir"
+        done
+        return 1
+    fi
+}
+
+# ══════════════════════════════════════════════════════════════
+#  FZF PREVIEW COMMAND — clears before each render
+# ══════════════════════════════════════════════════════════════
+
+PREVIEW_CMD='
+file={}
+
+# ── CLEAR the preview pane and all Kitty graphics ──
+printf "\033[2J\033[H"
+printf "\033_Ga=d\033\\"
+
+# ensure clear is processed
+printf ""
+
+printf "\n"
+printf "  \033[1;37m%s\033[0m\n" "$(basename -- "$file")"
+printf "  \033[2m%s\033[0m\n" "$(dirname -- "$file")"
+
+# size
+sz=$(du -h -- "$file" 2>/dev/null | cut -f1)
+[ -n "$sz" ] && printf "  \033[2mSize: %s\033[0m\n" "$sz"
+
+# dimensions (imagemagick)
+if command -v identify >/dev/null 2>&1; then
+    dims=$(identify -format "%wx%h" "$file" 2>/dev/null | head -1)
+    [ -n "$dims" ] && printf "  \033[2mDims: %s\033[0m\n" "$dims"
+fi
+
+# ── Custom scheme indicator ──
+name_lower=$(basename -- "$file" | tr "[:upper:]" "[:lower:]")
+custom=""
+for kw in gray black gruvbox tk sepia; do
+    case "$name_lower" in
+        *"$kw"*) custom="$kw"; break ;;
+    esac
+done
+if [ -n "$custom" ]; then
+    printf "  \033[1;36m● Custom scheme: %s\033[0m\n" "$custom"
+else
+    printf "  \033[1;32m● Auto-generated scheme\033[0m\n"
+fi
+
+printf "\n"
+
+# image — calculate actual preview pane dimensions
+term_cols=$(tput cols 2>/dev/null || echo 120)
+term_lines=$(tput lines 2>/dev/null || echo 30)
+preview_width=$((term_cols * 55 / 100 - 5))
+cols=${FZF_PREVIEW_COLUMNS:-$preview_width}
+lines=${FZF_PREVIEW_LINES:-$term_lines}
+imglines=$((lines - 9))
+[ "$imglines" -lt 4 ] && imglines=4
+
+if command -v chafa >/dev/null 2>&1; then
+    if [[ -n "$KITTY_WINDOW_ID" ]] || [[ "$TERM" == *"kitty"* ]]; then
+        printf '\033_Ga=d\033\\' 2>/dev/null
+        chafa --format kitty -s "${cols}x${imglines}" --animate=off -- "$file" 2>/dev/null
+    else
+        chafa --format symbols --symbols block+border+space \
+            -s "${cols}x${imglines}" --animate=off -- "$file" 2>/dev/null
+    fi
+elif command -v timg >/dev/null 2>&1; then
+    timg -g "${cols}x${imglines}" "$file" 2>/dev/null
+elif command -v catimg >/dev/null 2>&1; then
+    catimg -w "$((cols * 2))" "$file" 2>/dev/null
+else
+    printf "  \033[2mInstall chafa for image preview\033[0m\n"
+    file -- "$file" 2>/dev/null
+fi
+'
+
+# ══════════════════════════════════════════════════════════════
+#  INTERACTIVE SELECTOR
+# ══════════════════════════════════════════════════════════════
+
+select_wallpaper() {
+    if ! command -v fzf &>/dev/null; then
+        die "fzf is required. Install: sudo pacman -S fzf"
+    fi
+
+    local images
+    images=$(scan_wallpapers | sort)
+    if [[ -z "$images" ]]; then
+        die "No images found in wallpaper directories."
+    fi
+
+    local fzf_args=()
+
+    if [[ "$PREVIEW_ENABLED" == true ]]; then
+        fzf_args+=(--preview "$PREVIEW_CMD")
+        fzf_args+=(--preview-window "right:55%:wrap:nocycle")
+    fi
+
+    local colors
+    colors=$(get_fzf_colors 2>/dev/null) || true
+    if [[ -n "$colors" ]]; then
+        fzf_args+=(--color "$colors")
+    fi
+
+    fzf_args+=(
+        --layout reverse
+        --border rounded
+        --margin 1,2
+        --padding 1
+        --prompt "  Wallpaper > "
+        --pointer "▶"
+        --marker "★"
+        --header "enter: SET  |  ctrl-f: FAVORITE  |  ctrl-d: DELETE  |  ctrl-i: DETAILS  |  esc: QUIT
+● Auto-generated scheme    ● Custom scheme: gray/black/gruvbox/tk/sepia"
+        --header-first
+        --bind "ctrl-f:execute-silent(echo {} >> $FAVORITES_FILE)"
+        --bind "ctrl-d:execute(echo {} > /tmp/_wallsel_del)+abort"
+        --bind "ctrl-i:preview(file -- {} 2>/dev/null; echo; identify {} 2>/dev/null; echo; ls -lh {} 2>/dev/null)"
+        --bind "change:first"
+    )
+
+    local selection
+    selection=$(echo "$images" | fzf "${fzf_args[@]}") || true
+
+    if [[ -f /tmp/_wallsel_del ]]; then
+        local del_file
+        del_file=$(cat /tmp/_wallsel_del)
+        rm /tmp/_wallsel_del
+        if [[ -n "$del_file" && -f "$del_file" ]]; then
+            local confirm
+            confirm=$(echo -e "Yes, delete it\nNo, cancel" | fzf --prompt="  Delete $(basename "$del_file")? > " --layout=reverse --border --height=~2 --margin=1)
+            if [[ "$confirm" == "Yes, delete it" ]]; then
+                rm -v "$del_file"
+                msg "Deleted: $(basename "$del_file")"
+                images=$(scan_wallpapers | sort)
+                selection=$(echo "$images" | fzf "${fzf_args[@]}") || true
+            else
+                info "Delete cancelled"
+                selection=$(echo "$images" | fzf "${fzf_args[@]}") || true
+            fi
+        fi
+    fi
+
+    if [[ -n "$selection" && -f "$selection" ]]; then
+        set_wallpaper "$selection"
+    else
+        info "No selection."
+    fi
+}
+
+# ══════════════════════════════════════════════════════════════
+#  RANDOM
+# ══════════════════════════════════════════════════════════════
+
+random_wallpaper() {
+    local images
+    images=$(scan_wallpapers) || die "Cannot scan wallpapers."
+
+    local count
+    count=$(echo "$images" | wc -l)
+
+    if [[ "$count" -eq 0 || -z "$images" ]]; then
+        die "No wallpapers found."
+    fi
+
+    local pick
+    pick=$(echo "$images" | shuf -n 1)
+
+    info "Random pick from ${BOLD}${count}${RST} wallpapers"
+    set_wallpaper "$pick"
+}
+
+# ══════════════════════════════════════════════════════════════
+#  HISTORY BROWSER
+# ══════════════════════════════════════════════════════════════
+
+show_history() {
+    if [[ ! -s "$HISTORY_FILE" ]]; then
+        warn "History is empty."
+        return 0
+    fi
+
+    if ! command -v fzf &>/dev/null; then
+        echo ""
+        echo "${BOLD}Recent wallpapers:${RST}"
+        tac "$HISTORY_FILE" | head -20 | while IFS='|' read -r ts path; do
+            echo "  ${DIM}${ts}${RST}  ${path}"
+        done
+        return 0
+    fi
+
+    local paths
+    paths=$(tac "$HISTORY_FILE" | awk -F'|' '{print $2}' | awk '!seen[$0]++')
+
+    local fzf_args=()
+
+    if [[ "$PREVIEW_ENABLED" == true ]]; then
+        fzf_args+=(--preview "$PREVIEW_CMD")
+        fzf_args+=(--preview-window "right:55%:wrap:nocycle")
+    fi
+
+    local colors
+    colors=$(get_fzf_colors 2>/dev/null) || true
+    [[ -n "$colors" ]] && fzf_args+=(--color "$colors")
+
+    fzf_args+=(
+        --layout reverse
+        --border rounded
+        --margin 1,2
+        --padding 1
+        --prompt "  History > "
+        --pointer "▶"
+        --header "enter: SET  |  esc: BACK"
+        --header-first
+    )
+
+    local sel
+    sel=$(echo "$paths" | fzf "${fzf_args[@]}") || true
+
+    if [[ -n "$sel" && -f "$sel" ]]; then
+        set_wallpaper "$sel"
+    fi
+}
+
+# ══════════════════════════════════════════════════════════════
+#  FAVORITES
+# ══════════════════════════════════════════════════════════════
+
+show_favorites() {
+    if [[ ! -s "$FAVORITES_FILE" ]]; then
+        warn "No favorites. Press ctrl-f in the selector to add some."
+        return 0
+    fi
+
+    local tmp
+    tmp=$(mktemp)
+    awk '!seen[$0]++' "$FAVORITES_FILE" > "$tmp" && mv "$tmp" "$FAVORITES_FILE"
+
+    if ! command -v fzf &>/dev/null; then
+        echo ""
+        echo "${BOLD}Favorites:${RST}"
+        cat -n "$FAVORITES_FILE"
+        return 0
+    fi
+
+    local fzf_args=()
+
+    if [[ "$PREVIEW_ENABLED" == true ]]; then
+        fzf_args+=(--preview "$PREVIEW_CMD")
+        fzf_args+=(--preview-window "right:55%:wrap:nocycle")
+    fi
+
+    local colors
+    colors=$(get_fzf_colors 2>/dev/null) || true
+    [[ -n "$colors" ]] && fzf_args+=(--color "$colors")
+
+    fzf_args+=(
+        --layout reverse
+        --border rounded
+        --margin 1,2
+        --padding 1
+        --prompt "  Favorites > "
+        --pointer "▶"
+        --marker "★"
+        --header "enter: SET  |  ctrl-x: REMOVE  |  esc: BACK"
+        --header-first
+        --bind "ctrl-x:execute-silent(grep -vxF {} $FAVORITES_FILE > /tmp/_wallsel_fav && mv /tmp/_wallsel_fav $FAVORITES_FILE)+reload(cat $FAVORITES_FILE)"
+    )
+
+    local sel
+    sel=$(cat "$FAVORITES_FILE" | fzf "${fzf_args[@]}") || true
+
+    if [[ -n "$sel" && -f "$sel" ]]; then
+        set_wallpaper "$sel"
+    fi
+}
+
+add_favorite() {
+    local file="$1"
+    [[ -f "$file" ]] || die "File not found: $file"
+    file="$(realpath "$file")"
+
+    if grep -qxF "$file" "$FAVORITES_FILE" 2>/dev/null; then
+        warn "Already in favorites."
+    else
+        echo "$file" >> "$FAVORITES_FILE"
+        msg "Added to favorites: $(basename "$file")"
+    fi
+}
+
+# ══════════════════════════════════════════════════════════════
+#  RESTORE LAST
+# ══════════════════════════════════════════════════════════════
+
+restore_last() {
+    if [[ ! -s "$HISTORY_FILE" ]]; then
+        warn "No history — nothing to restore."
+        return 1
+    fi
+
+    local last
+    last=$(tail -1 "$HISTORY_FILE" | cut -d'|' -f2)
+
+    if [[ -f "$last" ]]; then
+        info "Restoring last wallpaper..."
+        set_wallpaper "$last"
+    else
+        warn "Last wallpaper no longer exists: $last"
+        return 1
+    fi
+}
+
+# ══════════════════════════════════════════════════════════════
+#  SLIDESHOW
+# ══════════════════════════════════════════════════════════════
+
+slideshow() {
+    local interval="${1:-300}"
+
+    local images
+    images=$(scan_wallpapers | shuf) || die "Cannot scan."
+    local count
+    count=$(echo "$images" | wc -l)
+
+    if [[ -z "$images" || "$count" -eq 0 ]]; then
+        die "No wallpapers found."
+    fi
+
+    info "Slideshow: ${count} images, every ${interval}s  (Ctrl-C to stop)"
+
+    trap 'echo ""; msg "Slideshow stopped."; exit 0' INT
+
+    local i=0
+    while true; do
+        local pick
+        pick=$(echo "$images" | sed -n "$((i + 1))p")
+
+        if [[ -z "$pick" ]]; then
+            i=0
+            images=$(echo "$images" | shuf)
+            pick=$(echo "$images" | sed -n "1p")
+        fi
+
+        info "[$(( i + 1 ))/${count}] $(basename "$pick")"
+        set_wallpaper "$pick"
+
+        i=$(( i + 1 ))
+        sleep "$interval"
+    done
+}
+
+# ══════════════════════════════════════════════════════════════
+#  STATUS / DIAGNOSTICS
+# ══════════════════════════════════════════════════════════════
+
+show_status() {
+    local backend
+    backend=$(detect_backend 2>/dev/null) || backend="(none found)"
+
+    local pywal="no"
+    [[ -f "$HOME/.cache/wal/colors.sh" ]] && pywal="yes"
+
+    local wal_installed="no"
+    command -v wal &>/dev/null && wal_installed="yes"
+
+    echo ""
+    echo "${BOLD}${MAGENTA}  ┌─────────────────────────────────────┐${RST}"
+    echo "${BOLD}${MAGENTA}  │       wallsel — status               │${RST}"
+    echo "${BOLD}${MAGENTA}  └─────────────────────────────────────┘${RST}"
+    echo ""
+    echo "  ${BOLD}Backend:${RST}     $backend"
+    echo "  ${BOLD}Fill mode:${RST}   $FILL_MODE"
+    echo "  ${BOLD}Pywal:${RST}       colors cached: $pywal  |  wal cmd: $wal_installed"
+    echo "  ${BOLD}Post-hook:${RST}   ${POST_HOOK:-none}"
+    echo "  ${BOLD}Config:${RST}      $CONFIG_FILE"
+    echo "  ${BOLD}History:${RST}     $(wc -l < "$HISTORY_FILE" 2>/dev/null || echo 0) entries"
+    echo "  ${BOLD}Favorites:${RST}   $(wc -l < "$FAVORITES_FILE" 2>/dev/null || echo 0) entries"
+    echo ""
+
+    echo "  ${BOLD}Directories:${RST}"
+    for dir in "${WALLPAPER_DIRS[@]}"; do
+        if [[ -d "$dir" ]]; then
+            local cnt
+            cnt=$(find -L "$dir" -type f -regextype posix-extended \
+                -iregex ".*\.(${EXTENSIONS})$" 2>/dev/null | wc -l)
+            echo "    ${GREEN}✔${RST} $dir ${DIM}(${cnt} images)${RST}"
+        else
+            echo "    ${RED}✖${RST} $dir ${DIM}(missing)${RST}"
+        fi
+    done
+    echo ""
+
+    echo "  ${BOLD}Monitors:${RST}"
+    local mons
+    mons=$(get_monitors 2>/dev/null)
+    while IFS= read -r m; do
+        [[ -n "$m" ]] && echo "    ${CYAN}◆${RST} $m"
+    done <<< "$mons"
+    echo ""
+
+    echo "  ${BOLD}Tools:${RST}"
+    for tool in fzf chafa timg identify wal hyprctl hyprpaper awww swaybg feh python3; do
+        if command -v "$tool" &>/dev/null; then
+            echo "    ${GREEN}✔${RST} $tool"
+        else
+            echo "    ${DIM}✖ $tool${RST}"
+        fi
+    done
+
+    if [[ -s "$HISTORY_FILE" ]]; then
+        echo ""
+        local last_line
+        last_line=$(tail -1 "$HISTORY_FILE")
+        echo "  ${BOLD}Last set:${RST}    $(echo "$last_line" | cut -d'|' -f1)"
+        echo "  ${BOLD}Last file:${RST}   $(echo "$last_line" | cut -d'|' -f2)"
+    fi
+    echo ""
+}
+
+# ══════════════════════════════════════════════════════════════
+#  USAGE
+# ══════════════════════════════════════════════════════════════
+
+usage() {
+    cat << HELPEOF
+
+${BOLD}${CYAN}  wallsel — terminal wallpaper selector${RST}
+
+${BOLD}USAGE${RST}
+    $(basename "$0") [command] [options]
+
+${BOLD}COMMANDS${RST}
+    ${YELLOW}select, s${RST}              Interactive picker (default)
+    ${YELLOW}set <file>${RST}             Set a specific wallpaper
+    ${YELLOW}random, r${RST}              Random wallpaper
+    ${YELLOW}history, h${RST}             Browse history
+    ${YELLOW}favorites, f${RST}           Browse favorites
+    ${YELLOW}fav-add <file>${RST}         Add to favorites
+    ${YELLOW}restore${RST}                Restore last wallpaper
+    ${YELLOW}slideshow [secs]${RST}       Auto-cycle (default 300s)
+    ${YELLOW}status${RST}                 Show diagnostics
+    ${YELLOW}init${RST}                   Create config file
+    ${YELLOW}help${RST}                   This message
+
+${BOLD}OPTIONS${RST}
+    ${YELLOW}-d, --dir <path>${RST}       Add wallpaper directory
+    ${YELLOW}-b, --backend <name>${RST}   Force backend
+    ${YELLOW}-m, --mode <mode>${RST}      Fill mode (fill|center|tile|scale|max)
+    ${YELLOW}--no-preview${RST}           Disable image preview
+    ${YELLOW}--no-hook${RST}              Skip post-hook
+    ${YELLOW}--no-wal${RST}               Skip pywal colorscheme
+
+${BOLD}COLORSCHEME${RST}
+    - Auto-generated from image (normal images)
+    - Custom schemes for keyword filenames:
+      ${DIM}gray → base16-grayscale | black → base16-black-metal | gruvbox → muted.json${RST}
+      ${DIM}tk → tk.jsonc | sepia → sepia.jsonc${RST}
+
+${BOLD}EXAMPLES${RST}
+    $(basename "$0")                          # open selector
+    $(basename "$0") set ~/pic.jpg            # set + auto scheme
+    $(basename "$0") set ~/tk-wallpaper.jpg   # set + tk.jsonc scheme
+    $(basename "$0") -b awww random           # random via awww
+    $(basename "$0") restore                  # autostart hook
+    $(basename "$0") slideshow 600            # 10-min cycle
+
+${BOLD}POST-HOOK${RST}
+    Runs in foreground:  ${CYAN}${POST_HOOK:-~/scripts/wallnut.py} <path>${RST}
+
+${BOLD}PYWAL${RST}
+    Colors adapt from ${DIM}~/.cache/wal/colors.sh${RST}
+
+HELPEOF
+}
+
+# ══════════════════════════════════════════════════════════════
+#  ARGUMENT PARSER + MAIN
+# ══════════════════════════════════════════════════════════════
+
+# Global flag to disable wal via --no-wal
+NO_WAL=false
+
+main() {
+    setup
+    load_config
+
+    if [[ $# -eq 0 ]]; then
+        select_wallpaper
+        exit $?
+    fi
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+
+            -d|--dir)
+                shift
+                [[ $# -gt 0 ]] || die "--dir requires a path"
+                WALLPAPER_DIRS+=("$1")
+                shift
+                ;;
+            -b|--backend)
+                shift
+                [[ $# -gt 0 ]] || die "--backend requires a name"
+                BACKEND="$1"
+                shift
+                ;;
+            -m|--mode)
+                shift
+                [[ $# -gt 0 ]] || die "--mode requires a value"
+                FILL_MODE="$1"
+                shift
+                ;;
+            --no-preview)
+                PREVIEW_ENABLED=false
+                shift
+                ;;
+            --no-hook)
+                POST_HOOK=""
+                shift
+                ;;
+            --no-wal)
+                NO_WAL=true
+                shift
+                ;;
+
+            select|s)
+                shift
+                select_wallpaper
+                exit $?
+                ;;
+            set)
+                shift
+                [[ $# -gt 0 ]] || die "'set' requires a file path"
+                set_wallpaper "$1"
+                exit $?
+                ;;
+            random|r)
+                shift
+                random_wallpaper
+                exit $?
+                ;;
+            history|h)
+                shift
+                show_history
+                exit $?
+                ;;
+            favorites|f)
+                shift
+                show_favorites
+                exit $?
+                ;;
+            fav-add)
+                shift
+                [[ $# -gt 0 ]] || die "'fav-add' requires a file path"
+                add_favorite "$1"
+                exit $?
+                ;;
+            restore)
+                shift
+                restore_last
+                exit $?
+                ;;
+            slideshow)
+                shift
+                local interval="300"
+                if [[ $# -gt 0 && "$1" =~ ^[0-9]+$ ]]; then
+                    interval="$1"
+                    shift
+                fi
+                slideshow "$interval"
+                exit $?
+                ;;
+            status)
+                shift
+                show_status
+                exit $?
+                ;;
+            init)
+                shift
+                generate_config
+                exit $?
+                ;;
+            help|--help|-h)
+                usage
+                exit 0
+                ;;
+
+            *)
+                if [[ -f "$1" ]]; then
+                    set_wallpaper "$1"
+                    exit $?
+                else
+                    die "Unknown command: $1  (try '$(basename "$0") help')"
+                fi
+                ;;
+        esac
+    done
+
+    select_wallpaper
+    exit $?
+}
+
+main "$@"

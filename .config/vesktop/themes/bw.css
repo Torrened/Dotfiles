@@ -1,0 +1,1409 @@
+/**
+ * @name system24-amoled
+ * @description AMOLED black & white TUI-style theme inspired by system24 by refact0r
+ * @author custom
+ * @version 1.0.0
+ */
+
+/* ===== FONT IMPORT ===== */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+/* ===== ROOT VARIABLES ===== */
+:root {
+  /* ── core palette ── */
+  --sys24-bg-0: #000000;
+  --sys24-bg-1: #050505;
+  --sys24-bg-2: #0a0a0a;
+  --sys24-bg-3: #111111;
+  --sys24-bg-4: #181818;
+  --sys24-bg-5: #1e1e1e;
+  --sys24-fg-0: #ffffff;
+  --sys24-fg-1: #e0e0e0;
+  --sys24-fg-2: #b0b0b0;
+  --sys24-fg-3: #808080;
+  --sys24-fg-4: #505050;
+  --sys24-fg-5: #333333;
+  --sys24-accent: #ffffff;
+  --sys24-accent-dim: #aaaaaa;
+  --sys24-border: #222222;
+  --sys24-border-hover: #444444;
+  --sys24-danger: #ff4444;
+  --sys24-success: #44ff44;
+  --sys24-warning: #ffaa00;
+  --sys24-link: #888888;
+  --sys24-radius: 0px;
+  --sys24-font: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'SF Mono', 'Consolas', monospace;
+  --sys24-font-size: 13px;
+  --sys24-transition: 0.15s ease;
+
+  /* ── discord variable overrides ── */
+  --font-primary: var(--sys24-font) !important;
+  --font-display: var(--sys24-font) !important;
+  --font-code: var(--sys24-font) !important;
+  --font-headline: var(--sys24-font) !important;
+
+  --background-primary: var(--sys24-bg-0) !important;
+  --background-secondary: var(--sys24-bg-1) !important;
+  --background-secondary-alt: var(--sys24-bg-2) !important;
+  --background-tertiary: var(--sys24-bg-0) !important;
+  --background-accent: var(--sys24-bg-3) !important;
+  --background-floating: var(--sys24-bg-1) !important;
+  --background-modifier-hover: rgba(255, 255, 255, 0.04) !important;
+  --background-modifier-active: rgba(255, 255, 255, 0.07) !important;
+  --background-modifier-selected: rgba(255, 255, 255, 0.06) !important;
+  --background-modifier-accent: rgba(255, 255, 255, 0.03) !important;
+
+  --channeltextarea-background: var(--sys24-bg-2) !important;
+
+  --text-normal: var(--sys24-fg-1) !important;
+  --text-muted: var(--sys24-fg-3) !important;
+  --text-link: var(--sys24-fg-2) !important;
+  --text-positive: var(--sys24-success) !important;
+  --text-warning: var(--sys24-warning) !important;
+  --text-danger: var(--sys24-danger) !important;
+
+  --interactive-normal: var(--sys24-fg-2) !important;
+  --interactive-hover: var(--sys24-fg-0) !important;
+  --interactive-active: var(--sys24-fg-0) !important;
+  --interactive-muted: var(--sys24-fg-4) !important;
+
+  --header-primary: var(--sys24-fg-0) !important;
+  --header-secondary: var(--sys24-fg-2) !important;
+
+  --channels-default: var(--sys24-fg-3) !important;
+  --channel-icon: var(--sys24-fg-4) !important;
+
+  --scrollbar-thin-thumb: var(--sys24-fg-5) !important;
+  --scrollbar-thin-track: transparent !important;
+  --scrollbar-auto-thumb: var(--sys24-fg-5) !important;
+  --scrollbar-auto-track: transparent !important;
+
+  --brand-experiment: var(--sys24-fg-0) !important;
+  --brand-experiment-560: var(--sys24-fg-2) !important;
+
+  --input-background: var(--sys24-bg-2) !important;
+
+  --activity-card-background: var(--sys24-bg-1) !important;
+
+  --modal-background: var(--sys24-bg-1) !important;
+  --modal-footer-background: var(--sys24-bg-0) !important;
+
+  --deprecated-card-bg: var(--sys24-bg-2) !important;
+  --deprecated-card-editable-bg: var(--sys24-bg-2) !important;
+
+  --info-positive-foreground: var(--sys24-success) !important;
+  --info-warning-foreground: var(--sys24-warning) !important;
+  --info-danger-foreground: var(--sys24-danger) !important;
+
+  --status-positive: var(--sys24-success) !important;
+  --status-warning: var(--sys24-warning) !important;
+  --status-danger: var(--sys24-danger) !important;
+
+  --button-secondary-background: var(--sys24-bg-3) !important;
+
+  --mention-foreground: var(--sys24-fg-0) !important;
+  --mention-background: rgba(255, 255, 255, 0.08) !important;
+
+  --focus-primary: var(--sys24-fg-4) !important;
+}
+
+/* ===== GLOBAL RESETS ===== */
+* {
+  font-family: var(--sys24-font) !important;
+  border-radius: var(--sys24-radius) !important;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* remove all rounded corners aggressively */
+*::before,
+*::after {
+  border-radius: var(--sys24-radius) !important;
+}
+
+/* ===== BASE FONT SIZE ===== */
+html,
+body {
+  font-size: var(--sys24-font-size) !important;
+  background: var(--sys24-bg-0) !important;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar {
+  width: 4px !important;
+  height: 4px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--sys24-fg-5) !important;
+  border-radius: 0 !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sys24-fg-4) !important;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+
+/* ===== TITLEBAR ===== */
+.withFrame_d72757,
+.titleBar_a934d8,
+div[class*="titleBar"] {
+  background: var(--sys24-bg-0) !important;
+  height: 28px !important;
+}
+
+.winButton_f17fb6,
+.winButtonClose_f17fb6,
+div[class*="winButton"] {
+  color: var(--sys24-fg-3) !important;
+  transition: var(--sys24-transition) !important;
+}
+
+.winButton_f17fb6:hover,
+div[class*="winButton"]:hover {
+  background: var(--sys24-bg-3) !important;
+  color: var(--sys24-fg-0) !important;
+}
+
+.winButtonClose_f17fb6:hover,
+div[class*="winButtonClose"]:hover {
+  background: var(--sys24-danger) !important;
+  color: var(--sys24-fg-0) !important;
+}
+
+/* ===== SERVER LIST / GUILD SIDEBAR ===== */
+nav[class*="guilds"] {
+  background: var(--sys24-bg-0) !important;
+  border-right: 1px solid var(--sys24-border) !important;
+  width: 56px !important;
+  padding: 4px 0 !important;
+}
+
+/* guild icons */
+div[class*="listItem"] {
+  margin: 0 !important;
+}
+
+div[class*="blobContainer"] svg,
+div[class*="blobContainer"] foreignObject {
+  border-radius: 0 !important;
+}
+
+div[class*="wrapper"][class*="guild"] img,
+div[class*="listItemWrapper"] img {
+  border-radius: 0 !important;
+}
+
+foreignObject > div[class*="wrapper"] {
+  border-radius: 0 !important;
+}
+
+/* guild pill */
+span[class*="item"][class*="pill"] > div > span {
+  border-radius: 0 !important;
+  background: var(--sys24-fg-0) !important;
+  width: 3px !important;
+}
+
+/* home icon */
+div[class*="tutorialContainer"] svg path {
+  fill: var(--sys24-fg-2) !important;
+}
+
+/* unread pill on server */
+div[class*="lowerBadge"],
+div[class*="upperBadge"] {
+  border-radius: 0 !important;
+}
+
+div[class*="numberBadge"] {
+  background: var(--sys24-fg-0) !important;
+  color: var(--sys24-bg-0) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  border-radius: 0 !important;
+}
+
+/* server folder */
+div[class*="folderIconWrapper"] {
+  border-radius: 0 !important;
+  background: var(--sys24-bg-2) !important;
+}
+
+div[class*="expandedFolderBackground"] {
+  background: var(--sys24-bg-1) !important;
+  border-radius: 0 !important;
+}
+
+/* guild separator */
+div[class*="guildSeparator"] {
+  background: var(--sys24-border) !important;
+  height: 1px !important;
+  width: 32px !important;
+  margin: 4px auto !important;
+}
+
+/* ===== CHANNEL SIDEBAR ===== */
+div[class*="sidebar_"] {
+  background: var(--sys24-bg-0) !important;
+  border-right: 1px solid var(--sys24-border) !important;
+}
+
+/* sidebar header (server name) */
+header[class*="header_"] {
+  background: var(--sys24-bg-0) !important;
+  border-bottom: 1px solid var(--sys24-border) !important;
+  box-shadow: none !important;
+  height: 40px !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+h1[class*="name_"][class*="overflow_"] {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+/* channel category */
+div[class*="containerDefault"] > div[class*="iconVisibility"],
+div[class*="containerDefault"] svg[class*="icon_"] {
+  color: var(--sys24-fg-4) !important;
+}
+
+h2[class*="container_"][class*="clickable_"] span,
+div[class*="containerDefault"] h3[class*="container_"] span {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: var(--sys24-fg-4) !important;
+}
+
+/* channel items */
+div[class*="channel_"] a,
+div[class*="channel_"] div[class*="link_"] {
+  border-radius: 0 !important;
+  margin: 0 4px !important;
+  padding: 4px 8px !important;
+  transition: var(--sys24-transition) !important;
+}
+
+div[class*="channel_"] a:hover,
+div[class*="channel_"] div[class*="link_"]:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* channel name styling */
+div[class*="name_"][class*="overflow_"],
+div[class*="channelName_"] {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+
+/* selected channel */
+div[class*="modeSelected"] div[class*="link_"],
+div[class*="modeSelected"] a {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+div[class*="modeSelected"] div[class*="name_"],
+div[class*="modeSelected"] svg {
+  color: var(--sys24-fg-0) !important;
+}
+
+/* channel hash icon */
+div[class*="iconContainer_"] svg,
+div[class*="iconVisibility_"] svg {
+  color: var(--sys24-fg-4) !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* channel unread indicator */
+div[class*="unread_"] {
+  background: var(--sys24-fg-0) !important;
+  width: 3px !important;
+  height: 8px !important;
+  border-radius: 0 !important;
+}
+
+/* ===== USER PANEL (bottom left) ===== */
+section[class*="panels_"],
+div[class*="panels_"] {
+  background: var(--sys24-bg-0) !important;
+  border-top: 1px solid var(--sys24-border) !important;
+}
+
+div[class*="avatarWrapper_"] img {
+  border-radius: 0 !important;
+}
+
+div[class*="nameTag_"] {
+  font-size: 12px !important;
+}
+
+div[class*="subText_"] {
+  font-size: 10px !important;
+  color: var(--sys24-fg-4) !important;
+}
+
+/* user panel buttons */
+button[class*="button_"][class*="enabled_"],
+div[class*="panels_"] button {
+  color: var(--sys24-fg-3) !important;
+  transition: var(--sys24-transition) !important;
+}
+
+button[class*="button_"][class*="enabled_"]:hover,
+div[class*="panels_"] button:hover {
+  color: var(--sys24-fg-0) !important;
+  background: var(--sys24-bg-3) !important;
+}
+
+/* ===== MAIN CHAT AREA ===== */
+div[class*="chat_"] {
+  background: var(--sys24-bg-0) !important;
+}
+
+/* ===== CHAT HEADER ===== */
+section[class*="title_"][class*="container_"],
+div[class*="chat_"] > div[class*="title_"] {
+  background: var(--sys24-bg-0) !important;
+  border-bottom: 1px solid var(--sys24-border) !important;
+  box-shadow: none !important;
+  height: 40px !important;
+}
+
+div[class*="title_"] h1,
+div[class*="title_"] h3 {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+div[class*="topic_"] {
+  font-size: 11px !important;
+  color: var(--sys24-fg-4) !important;
+}
+
+/* header toolbar icons */
+div[class*="toolbar_"] div[class*="iconWrapper_"],
+div[class*="toolbar_"] button {
+  color: var(--sys24-fg-4) !important;
+  transition: var(--sys24-transition) !important;
+}
+
+div[class*="toolbar_"] div[class*="iconWrapper_"]:hover,
+div[class*="toolbar_"] button:hover {
+  color: var(--sys24-fg-0) !important;
+}
+
+/* ===== MESSAGES ===== */
+div[class*="message_"],
+li[class*="messageListItem_"] {
+  background: transparent !important;
+  border-left: 2px solid transparent !important;
+  margin-left: 0 !important;
+  padding: 2px 16px 2px 14px !important;
+  transition: var(--sys24-transition) !important;
+}
+
+div[class*="message_"]:hover,
+li[class*="messageListItem_"]:hover > div {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border-left-color: var(--sys24-border) !important;
+}
+
+/* message username */
+span[class*="username_"],
+h3[class*="header_"] span[class*="headerText_"] span {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--sys24-fg-0) !important;
+}
+
+/* message timestamp */
+time,
+span[class*="timestamp_"] {
+  font-size: 10px !important;
+  color: var(--sys24-fg-5) !important;
+  font-weight: 400 !important;
+}
+
+/* message content */
+div[class*="messageContent_"],
+div[class*="markup_"] {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: var(--sys24-fg-1) !important;
+}
+
+/* message divider */
+div[class*="divider_"] {
+  border-color: var(--sys24-border) !important;
+}
+
+div[class*="divider_"] span {
+  background: var(--sys24-bg-0) !important;
+  color: var(--sys24-fg-4) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+/* new messages bar */
+div[class*="newMessagesBar_"] {
+  background: var(--sys24-bg-3) !important;
+  border-radius: 0 !important;
+  border: 1px solid var(--sys24-border) !important;
+}
+
+div[class*="newMessagesBar_"] button {
+  color: var(--sys24-fg-0) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+/* ===== AVATARS ===== */
+img[class*="avatar_"],
+div[class*="avatar_"] img,
+div[class*="avatar_"] svg foreignObject img,
+div[class*="avatar_"] foreignObject,
+svg[class*="avatar_"] foreignObject {
+  border-radius: 0 !important;
+}
+
+div[class*="wrapper_"][class*="avatar_"],
+span[class*="wrapper_"][class*="avatar_"],
+div[class*="avatarStack_"] img {
+  border-radius: 0 !important;
+}
+
+/* all avatar wrappers */
+[class*="avatar"] {
+  border-radius: 0 !important;
+}
+
+/* ===== MESSAGE INPUT ===== */
+form[class*="form_"] {
+  margin: 0 16px 16px !important;
+}
+
+div[class*="channelTextArea_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  transition: var(--sys24-transition) !important;
+}
+
+div[class*="channelTextArea_"]:focus-within {
+  border-color: var(--sys24-fg-4) !important;
+}
+
+div[class*="textArea_"] {
+  font-family: var(--sys24-font) !important;
+  font-size: 13px !important;
+  color: var(--sys24-fg-1) !important;
+  caret-color: var(--sys24-fg-0) !important;
+}
+
+div[class*="placeholder_"] {
+  font-family: var(--sys24-font) !important;
+  font-size: 13px !important;
+  color: var(--sys24-fg-5) !important;
+}
+
+/* typing indicator */
+div[class*="typing_"] {
+  background: var(--sys24-bg-0) !important;
+  font-size: 11px !important;
+  color: var(--sys24-fg-3) !important;
+}
+
+/* upload / attachment buttons */
+div[class*="attachWrapper_"] button,
+div[class*="buttons_"] button {
+  color: var(--sys24-fg-4) !important;
+  transition: var(--sys24-transition) !important;
+}
+
+div[class*="attachWrapper_"] button:hover,
+div[class*="buttons_"] button:hover {
+  color: var(--sys24-fg-0) !important;
+}
+
+/* ===== EMBEDS ===== */
+article[class*="embed_"],
+div[class*="embedWrapper_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-left: 2px solid var(--sys24-fg-4) !important;
+  border-radius: 0 !important;
+}
+
+div[class*="embedTitle_"] {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+div[class*="embedDescription_"] {
+  font-size: 12px !important;
+  color: var(--sys24-fg-2) !important;
+}
+
+/* ===== CODE BLOCKS ===== */
+code {
+  font-family: var(--sys24-font) !important;
+  background: var(--sys24-bg-2) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  font-size: 12px !important;
+  color: var(--sys24-fg-1) !important;
+  padding: 1px 4px !important;
+}
+
+pre {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+pre code {
+  border: none !important;
+  padding: 8px !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+/* code block language label */
+div[class*="codeActions_"] {
+  background: var(--sys24-bg-2) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== REACTIONS ===== */
+div[class*="reaction_"] {
+  background: var(--sys24-bg-2) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  transition: var(--sys24-transition) !important;
+}
+
+div[class*="reaction_"]:hover {
+  border-color: var(--sys24-border-hover) !important;
+}
+
+div[class*="reaction_"][class*="reactionMe_"],
+div[class*="reaction_"][class*="selected_"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: var(--sys24-fg-4) !important;
+}
+
+div[class*="reactionCount_"] {
+  font-size: 11px !important;
+  color: var(--sys24-fg-2) !important;
+}
+
+/* ===== MESSAGE ACTION BAR ===== */
+div[class*="buttonContainer_"][class*="buttons_"],
+div[class*="wrapper_"][class*="buttons_"],
+div[class*="hoverBarButton_"],
+div[class*="buttonsInner_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+div[class*="hoverBarButton_"] {
+  border: none !important;
+}
+
+/* ===== MEMBER LIST (right sidebar) ===== */
+div[class*="membersWrap_"] {
+  background: var(--sys24-bg-0) !important;
+  border-left: 1px solid var(--sys24-border) !important;
+}
+
+div[class*="members_"] {
+  background: var(--sys24-bg-0) !important;
+}
+
+/* member list header (role name) */
+h2[class*="membersGroup_"] {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: var(--sys24-fg-4) !important;
+  padding: 16px 8px 4px !important;
+}
+
+/* member list items */
+div[class*="member_"] {
+  margin: 0 4px !important;
+  padding: 4px 8px !important;
+  border-radius: 0 !important;
+  transition: var(--sys24-transition) !important;
+}
+
+div[class*="member_"]:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+div[class*="member_"] span[class*="username_"] {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+}
+
+/* member activity text */
+div[class*="member_"] div[class*="activityText_"],
+div[class*="member_"] div[class*="activity_"] {
+  font-size: 10px !important;
+  color: var(--sys24-fg-5) !important;
+}
+
+/* ===== SEARCH BAR ===== */
+div[class*="searchBar_"],
+div[class*="search_"] {
+  background: var(--sys24-bg-2) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+div[class*="searchBar_"] input,
+div[class*="search_"] input {
+  font-family: var(--sys24-font) !important;
+  font-size: 12px !important;
+  color: var(--sys24-fg-1) !important;
+}
+
+/* search results panel */
+div[class*="searchResultsWrap_"] {
+  background: var(--sys24-bg-0) !important;
+  border-left: 1px solid var(--sys24-border) !important;
+}
+
+/* ===== POPOUTS & MODALS ===== */
+div[class*="layerContainer_"] div[class*="layer_"] {
+  border-radius: 0 !important;
+}
+
+div[class*="popout_"],
+div[class*="userPopoutOuter_"],
+div[class*="userPopout_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8) !important;
+}
+
+div[class*="userProfileOuter_"],
+div[class*="userProfileInner_"] {
+  background: var(--sys24-bg-1) !important;
+  border-radius: 0 !important;
+}
+
+/* banner in profile popout */
+div[class*="banner_"] {
+  border-radius: 0 !important;
+}
+
+/* popout role tags */
+div[class*="role_"] {
+  background: var(--sys24-bg-2) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  font-size: 10px !important;
+}
+
+/* ===== MODALS ===== */
+div[class*="modal_"],
+div[class*="root_"][class*="fullscreenOnMobile"],
+div[class*="modalRoot_"],
+section[role="dialog"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.9) !important;
+}
+
+div[class*="modalHeader_"],
+div[class*="header_"][class*="separator_"] {
+  background: var(--sys24-bg-0) !important;
+  border-bottom: 1px solid var(--sys24-border) !important;
+  box-shadow: none !important;
+}
+
+div[class*="modalFooter_"],
+div[class*="footer_"] {
+  background: var(--sys24-bg-0) !important;
+  border-top: 1px solid var(--sys24-border) !important;
+  box-shadow: none !important;
+}
+
+/* ===== CONTEXT MENUS ===== */
+div[class*="menu_"],
+div[role="menu"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8) !important;
+  padding: 4px !important;
+}
+
+div[class*="item_"][role="menuitem"],
+div[role="menuitem"] {
+  border-radius: 0 !important;
+  font-size: 12px !important;
+  color: var(--sys24-fg-2) !important;
+  padding: 6px 8px !important;
+  margin: 0 !important;
+  transition: var(--sys24-transition) !important;
+}
+
+div[class*="item_"][role="menuitem"]:hover,
+div[role="menuitem"]:hover,
+div[class*="focused"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--sys24-fg-0) !important;
+}
+
+div[class*="item_"][class*="danger_"]:hover,
+div[role="menuitem"][class*="danger_"]:hover {
+  background: rgba(255, 68, 68, 0.15) !important;
+  color: var(--sys24-danger) !important;
+}
+
+div[class*="separator_"][role="separator"] {
+  border-color: var(--sys24-border) !important;
+  margin: 4px !important;
+}
+
+/* ===== TOOLTIPS ===== */
+div[class*="tooltip_"] {
+  background: var(--sys24-bg-3) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.8) !important;
+  font-family: var(--sys24-font) !important;
+  font-size: 11px !important;
+  color: var(--sys24-fg-1) !important;
+}
+
+div[class*="tooltipPointer_"],
+div[class*="tooltip_"]::before {
+  display: none !important;
+}
+
+/* ===== BUTTONS ===== */
+button[class*="button_"],
+div[class*="button_"],
+button[class*="lookFilled_"],
+button[class*="lookOutlined_"] {
+  border-radius: 0 !important;
+  font-family: var(--sys24-font) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+  transition: var(--sys24-transition) !important;
+}
+
+/* primary / brand buttons */
+button[class*="lookFilled_"][class*="colorBrand_"] {
+  background: var(--sys24-fg-0) !important;
+  color: var(--sys24-bg-0) !important;
+}
+
+button[class*="lookFilled_"][class*="colorBrand_"]:hover {
+  background: var(--sys24-fg-2) !important;
+}
+
+/* secondary buttons */
+button[class*="lookFilled_"][class*="colorPrimary_"],
+button[class*="button_"][class*="lookFilled_"][class*="colorPrimary_"] {
+  background: var(--sys24-bg-3) !important;
+  color: var(--sys24-fg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+}
+
+button[class*="lookFilled_"][class*="colorPrimary_"]:hover {
+  background: var(--sys24-bg-4) !important;
+}
+
+/* danger buttons */
+button[class*="colorRed_"],
+button[class*="lookFilled_"][class*="colorRed_"] {
+  background: transparent !important;
+  color: var(--sys24-danger) !important;
+  border: 1px solid var(--sys24-danger) !important;
+}
+
+button[class*="colorRed_"]:hover,
+button[class*="lookFilled_"][class*="colorRed_"]:hover {
+  background: rgba(255, 68, 68, 0.1) !important;
+}
+
+/* outlined buttons */
+button[class*="lookOutlined_"] {
+  border: 1px solid var(--sys24-border) !important;
+  background: transparent !important;
+  color: var(--sys24-fg-2) !important;
+}
+
+button[class*="lookOutlined_"]:hover {
+  border-color: var(--sys24-fg-4) !important;
+  color: var(--sys24-fg-0) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* ===== INPUTS / FORMS ===== */
+input[class*="inputDefault_"],
+div[class*="input_"],
+input[type="text"],
+input[type="password"],
+input[type="email"],
+textarea {
+  background: var(--sys24-bg-2) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  font-family: var(--sys24-font) !important;
+  font-size: 13px !important;
+  color: var(--sys24-fg-1) !important;
+  transition: var(--sys24-transition) !important;
+}
+
+input:focus,
+textarea:focus,
+div[class*="input_"]:focus-within {
+  border-color: var(--sys24-fg-4) !important;
+}
+
+/* select / dropdowns */
+div[class*="css-"][class*="container_"],
+div[class*="select_"] {
+  border-radius: 0 !important;
+}
+
+/* switches */
+div[class*="container_"][class*="default_"][role="switch"] {
+  border-radius: 0 !important;
+}
+
+/* checkbox */
+input[type="checkbox"] {
+  border-radius: 0 !important;
+}
+
+/* ===== SETTINGS ===== */
+div[class*="contentRegion_"],
+div[class*="contentColumn_"],
+div[class*="standardSidebarView_"] {
+  background: var(--sys24-bg-0) !important;
+}
+
+div[class*="sidebarRegion_"],
+nav[class*="sidebar_"] {
+  background: var(--sys24-bg-0) !important;
+  border-right: 1px solid var(--sys24-border) !important;
+}
+
+/* settings sidebar items */
+div[class*="side_"] div[class*="item_"],
+div[class*="item_"][class*="themed_"] {
+  border-radius: 0 !important;
+  font-size: 12px !important;
+  color: var(--sys24-fg-3) !important;
+  padding: 4px 12px !important;
+  transition: var(--sys24-transition) !important;
+}
+
+div[class*="side_"] div[class*="item_"]:hover,
+div[class*="item_"][class*="themed_"]:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--sys24-fg-1) !important;
+}
+
+div[class*="side_"] div[class*="selected_"],
+div[class*="item_"][class*="selected_"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--sys24-fg-0) !important;
+}
+
+/* settings section headers */
+div[class*="header_"][class*="eyebrow_"],
+h2[class*="eyebrow_"] {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: var(--sys24-fg-4) !important;
+}
+
+/* settings cards */
+div[class*="card_"][class*="cardPrimary_"],
+div[class*="card_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== DM LIST ===== */
+div[class*="privateChannels_"] {
+  background: var(--sys24-bg-0) !important;
+}
+
+div[class*="channel_"][class*="interactive_"] {
+  border-radius: 0 !important;
+  margin: 0 4px !important;
+  transition: var(--sys24-transition) !important;
+}
+
+div[class*="channel_"][class*="interactive_"]:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* DM search */
+div[class*="searchBar_"][class*="container_"] {
+  background: var(--sys24-bg-2) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  margin: 8px !important;
+}
+
+/* ===== STATUS INDICATORS ===== */
+rect[class*="pointerEvents_"],
+div[class*="status_"] {
+  border-radius: 0 !important;
+}
+
+/* status colors - keep discord defaults but square them */
+svg[class*="mask_"] rect {
+  rx: 0 !important;
+  ry: 0 !important;
+}
+
+/* ===== AUTOCOMPLETE ===== */
+div[class*="autocomplete_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8) !important;
+}
+
+div[class*="autocomplete_"] div[class*="selectorSelected_"],
+div[class*="autocomplete_"] div[class*="selected_"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-radius: 0 !important;
+}
+
+div[class*="autocomplete_"] div[class*="contentTitle_"],
+div[class*="autocomplete_"] h3 {
+  font-size: 10px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: var(--sys24-fg-4) !important;
+}
+
+/* ===== EMOJI PICKER ===== */
+div[class*="emojiPicker_"],
+div[class*="contentWrapper_"][class*="picker_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+div[class*="emojiPicker_"] div[class*="header_"] {
+  background: var(--sys24-bg-0) !important;
+  border-bottom: 1px solid var(--sys24-border) !important;
+}
+
+div[class*="emojiPicker_"] input {
+  background: var(--sys24-bg-2) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+div[class*="emojiPicker_"] div[class*="categorySection_"] h3 {
+  font-size: 10px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* ===== MENTION / PILL STYLING ===== */
+span[class*="mention_"],
+div[class*="mention_"] {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--sys24-fg-0) !important;
+  border-radius: 0 !important;
+  padding: 0 4px !important;
+  font-weight: 500 !important;
+  transition: var(--sys24-transition) !important;
+}
+
+span[class*="mention_"]:hover,
+div[class*="mention_"]:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: var(--sys24-fg-0) !important;
+}
+
+/* mentioned messages */
+div[class*="mentioned_"] {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border-left: 2px solid var(--sys24-fg-3) !important;
+}
+
+/* ===== THREAD / FORUM ===== */
+div[class*="container_"][class*="thread_"],
+div[class*="container_"][class*="card_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== NOTICE / BANNER ===== */
+div[class*="notice_"],
+div[class*="noticeRegion_"] {
+  background: var(--sys24-bg-2) !important;
+  border-bottom: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== CALL / VOICE ===== */
+div[class*="voiceCallWrapper_"],
+div[class*="callContainer_"] {
+  background: var(--sys24-bg-0) !important;
+}
+
+/* ===== IMAGE VIEWER / LIGHTBOX ===== */
+div[class*="imageWrapper_"] {
+  border-radius: 0 !important;
+}
+
+div[class*="imageWrapper_"] img,
+div[class*="imageWrapper_"] video {
+  border-radius: 0 !important;
+}
+
+a[class*="originalLink_"] {
+  color: var(--sys24-fg-3) !important;
+  font-size: 11px !important;
+}
+
+/* ===== LOADING SCREEN ===== */
+div[class*="container_"][class*="loading_"] {
+  background: var(--sys24-bg-0) !important;
+}
+
+/* ===== SPOTS / MISC BACKGROUNDS ===== */
+div[class*="container_"][class*="themed_"],
+div[class*="scroller_"],
+div[class*="scrollerBase_"] {
+  background: transparent !important;
+}
+
+/* welcome screen ctas */
+div[class*="emptyChannelIcon_"],
+div[class*="iconWrapper_"][class*="empty_"] {
+  background: var(--sys24-bg-2) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== RICH PRESENCE / ACTIVITY ===== */
+div[class*="activityPanel_"],
+div[class*="gameWrapper_"] {
+  border-radius: 0 !important;
+}
+
+/* ===== BADGES ===== */
+div[class*="numberBadge_"],
+div[class*="textBadge_"] {
+  background: var(--sys24-fg-0) !important;
+  color: var(--sys24-bg-0) !important;
+  border-radius: 0 !important;
+  font-family: var(--sys24-font) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  min-width: 14px !important;
+  height: 14px !important;
+  padding: 0 3px !important;
+}
+
+/* ===== SPOILER ===== */
+span[class*="spoilerContent_"] {
+  border-radius: 0 !important;
+}
+
+/* ===== LINK STYLING ===== */
+a {
+  color: var(--sys24-fg-2) !important;
+  text-decoration: none !important;
+  transition: var(--sys24-transition) !important;
+}
+
+a:hover {
+  color: var(--sys24-fg-0) !important;
+  text-decoration: underline !important;
+}
+
+/* ===== MARKDOWN FORMATTING ===== */
+strong {
+  color: var(--sys24-fg-0) !important;
+  font-weight: 700 !important;
+}
+
+em {
+  color: var(--sys24-fg-2) !important;
+}
+
+s, del {
+  color: var(--sys24-fg-4) !important;
+}
+
+/* blockquote */
+blockquote,
+div[class*="blockquoteContainer_"] {
+  border-left: 2px solid var(--sys24-fg-4) !important;
+  background: transparent !important;
+}
+
+/* ===== VOICE CONNECTED ===== */
+div[class*="rtcConnectionStatus_"] {
+  background: var(--sys24-bg-0) !important;
+  border-top: 1px solid var(--sys24-border) !important;
+}
+
+div[class*="rtcConnectionStatus_"] div[class*="container_"] {
+  font-size: 11px !important;
+}
+
+/* ===== INBOX / MENTIONS POPOUT ===== */
+div[class*="recentMentionsPopout_"],
+div[class*="messagesPopout_"],
+div[class*="messagesPopoutWrap_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8) !important;
+}
+
+/* tab bar in popouts */
+div[class*="tabBar_"] {
+  border-bottom: 1px solid var(--sys24-border) !important;
+}
+
+div[class*="tab_"][class*="active_"],
+div[class*="tab_"]:hover {
+  border-bottom-color: var(--sys24-fg-0) !important;
+}
+
+/* ===== STICKER PICKER ===== */
+div[class*="stickerPicker_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== GIF PICKER ===== */
+div[class*="gifPicker_"] {
+  background: var(--sys24-bg-1) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== EXPRESSION PICKER (unified) ===== */
+div[class*="contentWrapper_"],
+div[class*="expressionPicker_"] {
+  background: var(--sys24-bg-1) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== CONNECTION INDICATOR ===== */
+div[class*="connection_"],
+div[class*="problematic_"] {
+  font-family: var(--sys24-font) !important;
+}
+
+/* ===== DROPDOWN ===== */
+div[class*="popout_"][class*="dropdown_"],
+div[class*="select_"] div[class*="popout_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== REPLY BAR ===== */
+div[class*="replyBar_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-bottom: none !important;
+  border-radius: 0 !important;
+}
+
+/* ===== ATTACHMENTS ===== */
+div[class*="attachment_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== PROGRESS BARS ===== */
+div[class*="barInner_"],
+div[class*="bar_"] {
+  border-radius: 0 !important;
+}
+
+/* ===== NITRO / UPSELL REMOVAL ===== */
+div[class*="premiumPromo_"],
+div[class*="upsellContainer_"],
+button[class*="upsellButton_"],
+div[class*="premiumFeatureBorder_"],
+section[class*="nitroUpsell_"],
+div[class*="gift_"],
+button[class*="giftButton_"],
+div[class*="applicationStore_"] {
+  display: none !important;
+}
+
+/* ===== CUSTOM TUI DECORATIONS ===== */
+
+/* terminal-style cursor blink in message input */
+div[class*="textArea_"] [data-slate-placeholder="true"]::before {
+  content: "$ " !important;
+  color: var(--sys24-fg-5) !important;
+}
+
+/* channel prefix styling */
+svg[class*="icon_"][class*="channel_"] {
+  opacity: 0.4 !important;
+}
+
+/* ===== SELECTION ===== */
+::selection {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: var(--sys24-fg-0) !important;
+}
+
+/* ===== FOCUS OUTLINES ===== */
+*:focus-visible {
+  outline: 1px solid var(--sys24-fg-4) !important;
+  outline-offset: -1px !important;
+}
+
+/* ===== ANIMATIONS - REDUCE ===== */
+* {
+  animation-duration: 0.1s !important;
+}
+
+/* smooth transitions only for specific interactive elements */
+div[class*="channel_"],
+div[class*="member_"],
+button,
+a,
+div[class*="reaction_"],
+div[class*="item_"] {
+  transition: background var(--sys24-transition), color var(--sys24-transition), border-color var(--sys24-transition) !important;
+}
+
+/* ===== THREAD PANEL ===== */
+div[class*="chatContent_"] + div[class*="container_"] {
+  background: var(--sys24-bg-0) !important;
+  border-left: 1px solid var(--sys24-border) !important;
+}
+
+/* ===== USER PROFILE MODAL ===== */
+div[class*="userProfileModal_"],
+div[class*="userProfileModalInner_"] {
+  background: var(--sys24-bg-1) !important;
+  border-radius: 0 !important;
+}
+
+div[class*="userProfileModal_"] div[class*="banner_"] {
+  border-radius: 0 !important;
+}
+
+div[class*="userProfileModal_"] div[class*="body_"] {
+  background: var(--sys24-bg-1) !important;
+}
+
+div[class*="tabBarContainer_"] {
+  border-bottom: 1px solid var(--sys24-border) !important;
+}
+
+/* ===== SERVER BOOST BAR ===== */
+div[class*="perksModal_"] {
+  background: var(--sys24-bg-0) !important;
+  border-radius: 0 !important;
+}
+
+/* ===== STAGE CHANNEL ===== */
+div[class*="stageLayout_"] {
+  background: var(--sys24-bg-0) !important;
+}
+
+/* ===== FORUM LAYOUT ===== */
+div[class*="container_"][class*="mainCard_"] {
+  background: var(--sys24-bg-1) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+}
+
+div[class*="tag_"] {
+  background: var(--sys24-bg-2) !important;
+  border: 1px solid var(--sys24-border) !important;
+  border-radius: 0 !important;
+  font-size: 10px !important;
+  text-transform: uppercase !important;
+}
+
+/* ===== PILL / CHIP ===== */
+div[class*="pill_"],
+div[class*="chip_"] {
+  border-radius: 0 !important;
+}
+
+/* ===== PREMIUM / DECORATION CLEANUP ===== */
+div[class*="profileEffects_"],
+div[class*="avatarDecoration_"] {
+  display: none !important;
+}
+
+/* ===== FINAL OVERRIDES ===== */
+
+/* ensure all backgrounds are pure black */
+.theme-dark {
+  --background-primary: #000000 !important;
+  --background-secondary: #050505 !important;
+  --background-secondary-alt: #0a0a0a !important;
+  --background-tertiary: #000000 !important;
+  --background-accent: #111111 !important;
+  --background-floating: #050505 !important;
+  --deprecated-panel-background: #000000 !important;
+  --channeltextarea-background: #0a0a0a !important;
+  --deprecated-card-bg: rgba(255, 255, 255, 0.02) !important;
+  --deprecated-card-editable-bg: rgba(255, 255, 255, 0.02) !important;
+  --background-message-hover: rgba(255, 255, 255, 0.02) !important;
+  --elevation-stroke: var(--sys24-border) !important;
+  --elevation-low: none !important;
+  --elevation-medium: none !important;
+  --elevation-high: none !important;
+}
+
+/* nuke remaining box shadows */
+.theme-dark *:not(div[class*="tooltip_"]):not(div[class*="popout_"]):not(div[class*="menu_"]):not(div[class*="modal_"]) {
+  box-shadow: none !important;
+}

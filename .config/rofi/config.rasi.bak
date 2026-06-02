@@ -1,0 +1,72 @@
+@import "/home/freakyice/.cache/wal/colors-rofi-dark.rasi"
+
+configuration {
+            font: "0xProto Nerd Font Mono 10";
+            show-icons: true;
+}
+                       
+
+window {
+       border-radius: 12px;
+       background-image: url("/home/freakyice/Pictures/Compressed/earth-gruvbox.png");
+       padding: 0px 0px 0px 450px;
+       width: 900px;
+       height: 450px;
+
+
+}
+                                  
+element selected {
+
+                 border-radius: 8px;
+                 
+}
+
+element-icon {
+    size: 2em;
+    padding: 0 6px 0 0;
+    expand: false;
+    horizontal-align: 0.0;
+    vertical-align: 0.5;
+}
+
+inputbar {
+         children : [ entry ];
+         expand: false;
+         padding: 30px 30px 30px 40px;
+         border-radius: 8px 8 8px 8px;
+}
+
+element {
+        orientation: horizontal;
+        border-radius: 8px;
+
+}
+
+element-text {
+	expand:                         true;
+	vertical-align:                 0.5;
+	margin:                         0px;
+}
+
+
+
+listview {
+        spacing:                        17px;
+	columns:                        1;
+	lines:	                        6;
+	cycle:                          false;
+	dynamic:                        true;
+	layout:                         vertical;
+	padding:			0px 30px 10px 40px;
+}
+
+element selected {
+	border-radius:                  4px;
+}
+
+element-text selected{
+
+        color: #111111;
+        font-weight: bold;
+}

@@ -1,0 +1,76 @@
+@import '/home/freakyice/.cache/wal/colors-waybar.css';
+
+* {
+    font-family: "CodeNewRoman Nerd Font Propo","Noto Color Emoji", monospace;
+    font-size: 14px;
+}
+
+/* Window styling */
+window {
+    margin: auto;
+    border-radius: 12px;
+    background-color: @color0;
+    color: @color7;
+    border: 2px solid @color8;
+}
+
+/* Outer box */
+#outer-box {
+    margin: 5px;
+    padding: 15px;
+    background-color: transparent;
+}
+
+/* Inner box */
+#inner-box {
+    margin: 5px;
+    padding: 15px;
+    background-color: transparent;
+}
+
+/* Scroll area */
+#scroll {
+    margin: 0px;
+    padding: 10px;
+    background-color: transparent;
+}
+
+/* Input box */
+#input {
+    margin: 10px;
+    padding: 6px;
+    background-color: transparent;
+    color: @color15;
+    border-radius: 6px;
+    border: 1px solid transparent;
+}
+
+/* Entry items */
+#entry {
+    padding: 12px 8px;
+    margin-bottom: 6px;
+    background-color: transparent;
+    color: @color6;
+    display: flex;
+    align-items: center;
+}
+
+
+/* Selected entry */
+#entry:selected {
+    background-color: @color4;
+    color: @color0;
+    border-radius: 10px;
+    
+    
+}
+
+/* Increase space between icon and app name */
+#entry #img {
+    margin-right: 12px;   /* Adjust this to get the gap you want */
+}
+
+#entry #text {
+    /* Optionally add padding-left here instead */
+    padding-left: 6px;
+}

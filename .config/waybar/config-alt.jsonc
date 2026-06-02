@@ -1,0 +1,59 @@
+{
+    "layer": "top",
+    "position": "top",
+    "margin-top": 5,
+    "margin-bottom": 0,
+    "width": 400,
+    "spacing": 0,
+    "style": "$HOME/.config/waybar/style-alt.css",
+    "modules-left": ["clock", "tray"],
+    "modules-center": ["custom/launcher", "hyprland/workspaces"],
+    "modules-right": ["pulseaudio", "network", "battery"],
+
+    "custom/launcher": {
+        "format": "起",
+        "on-click": "rofi -show drun",
+        "tooltip-format": "Applications"
+    },
+    "hyprland/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "format": "{name}",
+        "persistent-workspaces": {
+            "*": 3
+        }
+    },
+    "clock": {
+        "format": "{:%H:%M}",
+        "tooltip": true,
+	"tooltip-format": "{:%A, %B %d, %Y}",
+	"calendar": true,
+	"on-click-right": "gsimplecal"
+    },
+    "pulseaudio": {
+        "format": "{icon}",
+	"format-muted": "󰝟 ",
+	"on-click": "pavucontrol",
+        "format-icons": { 
+		"headphone": " ",
+		"default": [" "," ", " "] }
+    },
+    "network": {
+        "format-wifi": "󰤢 ",
+        "format-disconnected": "󰤮 ",
+        "format-linked": "󰤫 ",
+        "tooltip-format-wifi": "{essid}"
+    },
+    "battery": {
+        "format": "{icon}",
+        "format-charging": "{icon}",
+	"format-plugged": " 󰚥",
+	"tooltip": true,
+	"tooltip-format": "{timeTo} — {capacity}%",
+        "format-icons": [" ", " ", " ", " ", " "],
+        "states": {
+            "warning": 30,
+            "critical": 15
+        }
+    }
+}

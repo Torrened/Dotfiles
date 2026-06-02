@@ -1,0 +1,171 @@
+{
+  "layer": "top",
+  "position": "bottom",
+  "margin-left": 2,
+  "margin-right": 2,
+  "mode": "dock",
+  "exclusive": true,
+  "passthrough": false,
+  "gtk-layer-shell": true,
+  "reload_style_on_change": true,
+
+  // Positions
+  "modules-left": [
+    "clock#time",
+    "tray"
+  ],
+
+  "modules-center": [
+
+    "hyprland/workspaces"
+  ],
+
+  "modules-right": [
+    "network", // network speed
+    "pulseaudio",
+   // "power-profiles-daemon",
+    "battery",
+    "custom/power" // power button
+  ],
+
+ "hyprland/workspaces": {
+    "disable-scroll": true,
+    "all-outputs": true,
+    "format": "{icon}",
+    "on-click": "activate",
+    "format-icons": {
+        "active": "󰍳",
+        "default": "󰍳" 
+    }
+    // Persistent block removed. Only active/occupied workspaces will show.
+},
+
+"clock#time": {
+    "format": "󱑂 {:%I:%M %p}",
+    "tooltip": true,
+    "tooltip-format": "<tt><small>{calendar}</small></tt>", // Calls the grid below
+    "calendar": {
+        "mode": "month",
+        "mode-mon-col": 3,
+        "on-scroll": 1,
+        "format": {
+            "months":   "<span color='#ffead3'><b>{}</b></span>",
+            "days":     "<span color='#ecc6d9'><b>{}</b></span>",
+            "today":    "<span color='#fab387'><b><u>{}</u></b></span>" 
+        }
+    },
+    "actions": {
+        "on-scroll-up": "shift_up",   // Scroll to see next month
+        "on-scroll-down": "shift_down", // Scroll to see previous month
+        "on-click": "gnome-clocks"
+    },
+    "min-length": 2,
+    "max-length": 11
+},
+
+  
+  // Right modules
+  "network": {
+    "interface": "*0",
+    "interval": 5,
+    "format": " 󰤨 ",
+   // "format-alt": " {bandwidthUpBytes}  {bandwidthDownBytes}",
+    "format-disconnected": "",
+    "tooltip-format": "  {ifname} \n {bandwidthUpBytes}  {bandwidthDownBytes}",
+    "tooltip-format-wifi": "󰖩 {essid} ({signalStrength}%) \n {bandwidthUpBytes}  {bandwidthDownBytes}",
+    "tooltip-format-disconnected": "Disconnected",
+    "on-click": "nm-connection-editor",
+    "max-length": 4
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟 {volume}%",
+    "format-icons": {
+      "headphone": "󰋋",
+      "default": [
+        "󰕿",
+        "󰖀",
+        "󰕾"
+      ]
+    },
+    "tooltip": true,
+    "tooltip-format": "{desc} - {volume}%",
+    "on-click": "pavucontrol",
+    "on-scroll-up": "~/.config/bin/volume-control.sh i",
+    "on-scroll-down": "~/.config/bin/volume-control.sh d",
+    "min-length": 6,
+    "max-length": 6
+  },
+
+
+  "pulseaudio#microphone": {
+    "format": "{format_source}",
+    "rotate": 0,
+    "format-source": "󰍬",
+    "format-source-muted": "󰍭",
+    "tooltip": true,
+    "tooltip-format": "{source_desc} - {source_volume}%",
+    "on-click": "~/.config/bin/mic-control.sh m",
+    "on-click-right": "easyeffects",
+    "on-scroll-up": "~/.config/bin/mic-control.sh i",
+    "on-scroll-down": "~/.config/bin/mic-control.sh d",
+    "min-length": 2,
+    "max-length": 2
+  },
+
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
+    "tooltip": true,
+    "format-icons": {
+      "default": "",
+      "performance": "",
+      "balanced": "",
+      "power-saver": ""
+    },
+    "min-length": 2,
+    "max-length": 2
+  },
+
+  "battery": {
+    "states": {
+      "warning": 30,
+      "critical": 20
+    },
+    "format": "{icon} {capacity}%",
+    "format-icons": [
+      "󰂎",
+      "󰁺",
+      "󰁻",
+      "󰁼",
+      "󰁽",
+      "󰁾",
+      "󰁿",
+      "󰂀",
+      "󰂁",
+      "󰂂",
+      "󰁹"
+    ],
+    "format-charging": "󱘖 {capacity}%",
+    "tooltip": true,
+    "tooltip-format": "Time to Empty: {time}",
+    "tooltip-format-charging": "Time to Full: {time}",
+    "interval": 5,
+    "min-length": 6,
+    "max-length": 6
+  },
+"tray": {
+            "icon-size": 14,
+            "spacing": 10
+        },
+
+  "custom/power": {
+    "format": "",
+    "tooltip": false,
+    "on-click": "wlogout",
+    "on-click-right": "~/.config/bin/logout-launch.sh",
+    "interval": 86400,
+    "max-length": 2,
+    "min-length": 2
+  }
+}
